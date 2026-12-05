@@ -1,3 +1,72 @@
-{% extends "base.html" %}{% block title %}Match details | Cricket Hub{% endblock %}{% block content %}
-<div class="page-heading"><span class="eyebrow dark-eyebrow">MATCH DETAILS</span><h1>Scorecard</h1><p>Match ID: {{ match_id }}</p></div>
-{% if api_error %}<div class="notice"><b>Scorecard unavailable</b><span>{{ api_error }}</span></div>{% elif match %}<article class="match-card scorecard-summary"><h2>{{ match.get('name','Match details') }}</h2><p>{{ match.get('status','Status not supplied') }}</p><p>{{ match.get('venue','') }}</p><pre>{{ match|tojson(indent=2) }}</pre></article>{% else %}<div class="empty-state">No scorecard data was returned for this match.</div>{% endif %}{% endblock %}
+
+{% extends "base.html" %}
+{% block title %}Match Details | Cricket Hub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <span class="eyebrow dark-eyebrow">MATCH CENTRE</span>
+    <h1>Match Scorecard</h1>
+    <p>{{ match_id }}</p>
+</div>
+
+{% if api_error %}
+    <div class="notice">
+        <b>Scorecard unavailable</b>
+        <span>{{ api_error }}</span>
+    </div>
+
+{% elif match %}
+
+    <article class="match-card scorecard-summary">
+        <div class="match-card-top">
+            <span class="competition">
+                {{ match.get('name') or 'Cricket Match' }}
+            </span>
+            <span class="status-pill">
+                {{ match.get('status') or 'Status unavailable' }}
+            </span>
+        </div>
+
+        <h2>Match Information</h2>
+
+        <div class="match-meta">
+            <span>Venue: {{ match.get('venue') or 'Not available' }}</span>
+            <span>Format: {{ match.get('matchType') or 'Not available' }}</span>
+        </div>
+
+        <div class="teams">
+            {% for team in match.get('teams') or [] %}
+                <div class="team-row">
+                    <span class="team-name">{{ team }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h3>Innings Scores</h3>
+
+        {% for innings in match.get('score') or [] %}
+            <div class="team-row">
+                <span class="team-name">
+                    {{ innings.get('inning', 'Innings') }}
+                </span>
+                <b class="team-score">
+                    {{ innings.get('r', 0) }}/{{ innings.get('w', 0) }}
+                    ({{ innings.get('o', 0) }} overs)
+                </b>
+            </div>
+        {% else %}
+            <p>Detailed innings scores are not available from the provider.</p>
+        {% endfor %}
+
+        {% if match.get('date') %}
+            <p>Match date: {{ match.get('date') }}</p>
+        {% endif %}
+    </article>
+
+{% else %}
+    <div class="empty-state">
+        <h3>Scorecard unavailable</h3>
+        <p>No match information was returned by the provider.</p>
+    </div>
+{% endif %}
+{% endblock %}
