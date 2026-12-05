@@ -1,72 +1,160 @@
 
 {% extends "base.html" %}
-{% block title %}Match Details | Cricket Hub{% endblock %}
+{% block title %}Match Scorecard | Cricket Hub{% endblock %}
 
 {% block content %}
 <div class="page-heading">
     <span class="eyebrow dark-eyebrow">MATCH CENTRE</span>
     <h1>Match Scorecard</h1>
-    <p>{{ match_id }}</p>
+    <p>{{ match.get('name') or 'Cricket Match' if match else match_id }}</p>
 </div>
 
 {% if api_error %}
-    <div class="notice">
-        <b>Scorecard unavailable</b>
-        <span>{{ api_error }}</span>
-    </div>
+<div class="notice">
+    <b>Scorecard unavailable</b>
+    <span>{{ api_error }}</span>
+</div>
 
 {% elif match %}
 
-    <article class="match-card scorecard-summary">
-        <div class="match-card-top">
-            <span class="competition">
-                {{ match.get('name') or 'Cricket Match' }}
-            </span>
-            <span class="status-pill">
-                {{ match.get('status') or 'Status unavailable' }}
-            </span>
+<article class="match-card scorecard-summary">
+    <div class="match-card-top">
+        <span class="competition">
+            {{ match.get('name') or 'Cricket Match' }}
+        </span>
+        <span class="status-pill">
+            {{ match.get('status') or 'Status unavailable' }}
+        </span>
+    </div>
+
+    <h2>Match Information</h2>
+
+    <div class="match-meta">
+        <span>Venue: {{ match.get('venue') or 'Not available' }}</span>
+        <span>Format: {{ (match.get('matchType') or 'Not available')|upper }}</span>
+    </div>
+
+    {% if match.get('date') %}
+    <p>Match date: {{ match.get('date') }}</p>
+    {% endif %}
+
+    <div class="teams">
+        {% for team in match.get('teams') or [] %}
+        <div class="team-row">
+            <span class="team-name">{{ team }}</span>
         </div>
-
-        <h2>Match Information</h2>
-
-        <div class="match-meta">
-            <span>Venue: {{ match.get('venue') or 'Not available' }}</span>
-            <span>Format: {{ match.get('matchType') or 'Not available' }}</span>
-        </div>
-
-        <div class="teams">
-            {% for team in match.get('teams') or [] %}
-                <div class="team-row">
-                    <span class="team-name">{{ team }}</span>
-                </div>
-            {% endfor %}
-        </div>
-
-        <h3>Innings Scores</h3>
-
-        {% for innings in match.get('score') or [] %}
-            <div class="team-row">
-                <span class="team-name">
-                    {{ innings.get('inning', 'Innings') }}
-                </span>
-                <b class="team-score">
-                    {{ innings.get('r', 0) }}/{{ innings.get('w', 0) }}
-                    ({{ innings.get('o', 0) }} overs)
-                </b>
-            </div>
-        {% else %}
-            <p>Detailed innings scores are not available from the provider.</p>
         {% endfor %}
+    </div>
 
-        {% if match.get('date') %}
-            <p>Match date: {{ match.get('date') }}</p>
-        {% endif %}
-    </article>
+    <h3>Innings Scores</h3>
+
+    {% for innings in match.get('score') or [] %}
+    <div class="team-row">
+        <span class="team-name">
+            {{ innings.get('inning', 'Innings') }}
+        </span>
+        <b class="team-score">
+            {{ innings.get('r', 0) }}/{{ innings.get('w', 0) }}
+            ({{ innings.get('o', 0) }} overs)
+        </b>
+    </div>
+    {% else %}
+    <p>Innings scores are not available.</p>
+    {% endfor %}
+</article>
+
+<section class="match-card">
+    <h2>Batting Scorecard</h2>
+
+    {% set batting = match.get('batting') or [] %}
+
+    {% if batting %}
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Runs</th>
+                    <th>Balls</th>
+                    <th>4s</th>
+                    <th>6s</th>
+                    <th>SR</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in batting %}
+                <tr>
+                    <td>{{ player.get('batsman') or player.get('name') or 'Player' }}</td>
+                    <td>{{ player.get('r', '—') }}</td>
+                    <td>{{ player.get('b', '—') }}</td>
+                    <td>{{ player.get('4s', '—') }}</td>
+                    <td>{{ player.get('6s', '—') }}</td>
+                    <td>{{ player.get('sr', '—') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Individual batting statistics are not available in the current API response.</p>
+    {% endif %}
+</section>
+
+<section class="match-card">
+    <h2>Bowling Scorecard</h2>
+
+    {% set bowling = match.get('bowling') or [] %}
+
+    {% if bowling %}
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bowler</th>
+                    <th>Overs</th>
+                    <th>Maidens</th>
+                    <th>Runs</th>
+                    <th>Wickets</th>
+                    <th>Economy</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in bowling %}
+                <tr>
+                    <td>{{ player.get('bowler') or player.get('name') or 'Player' }}</td>
+                    <td>{{ player.get('o', '—') }}</td>
+                    <td>{{ player.get('m', '—') }}</td>
+                    <td>{{ player.get('r', '—') }}</td>
+                    <td>{{ player.get('w', '—') }}</td>
+                    <td>{{ player.get('eco', '—') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Individual bowling statistics are not available in the current API response.</p>
+    {% endif %}
+</section>
+
+<section class="match-card">
+    <h2>Additional Match Information</h2>
+
+    <p><b>Toss:</b> {{ match.get('tossWinner') or 'Not available' }}</p>
+    <p><b>Player of the Match:</b> {{ match.get('playerOfTheMatch') or 'Not available' }}</p>
+
+    {% if match.get('fallOfWickets') %}
+    <p><b>Fall of Wickets:</b> {{ match.get('fallOfWickets') }}</p>
+    {% else %}
+    <p>Fall of wickets information is not available.</p>
+    {% endif %}
+</section>
 
 {% else %}
-    <div class="empty-state">
-        <h3>Scorecard unavailable</h3>
-        <p>No match information was returned by the provider.</p>
-    </div>
+<div class="empty-state">
+    <h3>Scorecard unavailable</h3>
+    <p>No match information was returned by the provider.</p>
+</div>
 {% endif %}
 {% endblock %}
+
