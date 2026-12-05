@@ -1,0 +1,10 @@
+<article class="match-card">
+  <div class="match-card-top"><span class="competition">{{ match.get('name') or match.get('series') or 'Cricket match' }}</span><span class="status-pill">{{ match.get('status') or 'Status unavailable' }}</span></div>
+  <div class="teams">
+    {% for team in (match.get('teams') or []) %}
+      <div class="team-row"><span class="team-name">{{ team }}</span><b class="team-score">{% set idx=loop.index0 %}{{ (match.get('score') or [])[idx].get('r','') if (match.get('score') or [])|length > idx else '—' }}{% if (match.get('score') or [])|length > idx %}/{{ (match.get('score') or [])[idx].get('w','') }}{% endif %}</b></div>
+    {% endfor %}
+  </div>
+  <div class="match-meta"><span>{{ (match.get('matchType') or 'CRICKET')|upper }}</span><span>{{ match.get('venue') or 'Venue not supplied' }}</span></div>
+  {% if match.get('id') %}<a class="card-link" href="{{ url_for('scorecard', match_id=match.get('id')) }}">Match details <span>→</span></a>{% endif %}
+</article>

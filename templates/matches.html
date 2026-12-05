@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Matches | Cricket Hub{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow dark-eyebrow">FIXTURES & RESULTS</span><h1>Match centre</h1><p>Browse match records currently returned by the connected provider.</p></div>
+<div class="filter-row"><a class="filter-chip {% if category=='all' %}active{% endif %}" href="{{ url_for('matches') }}">All</a><a class="filter-chip {% if category=='test' %}active{% endif %}" href="?category=test">Test</a><a class="filter-chip {% if category=='odi' %}active{% endif %}" href="?category=odi">ODI</a><a class="filter-chip {% if category=='t20' %}active{% endif %}" href="?category=t20">T20</a></div>
+{% if api_error %}<div class="notice"><b>Match data unavailable</b><span>{{ api_error }}</span></div>{% endif %}
+<div class="match-grid">{% for match in matches %}{% include "_match_card.html" %}{% else %}<div class="empty-state"><h3>No matching fixtures found</h3><p>Try another format or check API coverage.</p></div>{% endfor %}</div>{% endblock %}

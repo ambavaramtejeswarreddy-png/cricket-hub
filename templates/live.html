@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Live Scores | Cricket Hub{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow dark-eyebrow">LIVE CENTRE</span><h1>Live cricket scores</h1><p>Follow ongoing matches and the latest available match states.</p></div>
+{% if api_error %}<div class="notice"><b>Unable to load live scores</b><span>{{ api_error }}</span></div>{% endif %}
+<div class="match-grid">{% for match in matches %}{% include "_match_card.html" %}{% else %}<div class="empty-state"><h3>No live match records returned</h3><p>This can mean there are no matches currently covered by your provider, or your API setup needs attention.</p></div>{% endfor %}</div>
+{% endblock %}{% block scripts %}<script>window.CRICKET_AUTO_REFRESH = true;</script>{% endblock %}

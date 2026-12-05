@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Cricket Hub | Live cricket, all in one place{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy"><span class="eyebrow"><i class="live-dot"></i> THE GAME, AS IT HAPPENS</span>
+    <h1>Every match.<br><span>Every moment.</span></h1>
+    <p>Your home for international cricket, domestic competitions and the world's biggest T20 leagues.</p>
+    <div class="hero-actions"><a class="button button-lime" href="{{ url_for('live') }}">Explore live scores <span>↗</span></a><a class="text-link" href="{{ url_for('matches') }}">Browse matches →</a></div>
+  </div>
+  <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-ball">🏏</div><div class="hero-note"><b>CRICKET, CONNECTED.</b><span>Scores · Fixtures · Leagues</span></div></div>
+</section>
+<section class="section-head"><div><span class="eyebrow dark-eyebrow">ON THE FIELD</span><h2>Live & recent matches</h2><p class="muted">Match data supplied by the connected cricket API.</p></div><a class="text-link" href="{{ url_for('live') }}">View all matches →</a></section>
+{% if api_error %}<div class="notice"><b>Live data unavailable</b><span>{{ api_error }}</span><small>Configure your API key to load real match data. No sample scores are shown.</small></div>{% endif %}
+<div class="match-grid">{% for match in matches %}{% include "_match_card.html" %}{% else %}<div class="empty-state"><span class="empty-icon">🏏</span><h3>No match data to show yet</h3><p>When the API key is configured and matches are available, they will appear here.</p><a class="button button-dark" href="{{ url_for('live') }}">Open live centre</a></div>{% endfor %}</div>
+<section class="league-strip"><div><span class="eyebrow">FOLLOW THE COMPETITIONS</span><h2>One hub. Every format.</h2></div><div class="league-pills"><span>IPL</span><span>WPL</span><span>BBL</span><span>PSL</span><span>CPL</span><span>TEST</span><span>ODI</span><span>T20I</span></div></section>
+{% endblock %}
