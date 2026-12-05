@@ -70,8 +70,19 @@ def index():
 @app.route("/live")
 def live():
     matches, error = cricket.current_matches()
-    return render_template("live.html", matches=matches, api_error=error)
 
+    # Show only matches that have started and have not ended.
+    live_matches = [
+        match for match in matches
+        if match.get("matchStarted") is True
+        and match.get("matchEnded") is False
+    ]
+
+    return render_template(
+        "live.html",
+        matches=live_matches,
+        api_error=error
+    )
 @app.route("/matches")
 def matches():
     category = request.args.get("category", "all")
